@@ -1,0 +1,196 @@
+import copy
+
+# ==========================================
+# PROVIDED DATA (Do not modify)
+# ==========================================
+menu = {
+    "Paneer Tikka":   {"category": "Starters",  "price": 180.0, "available": True},
+    "Chicken Wings":  {"category": "Starters",  "price": 220.0, "available": False},
+    "Veg Soup":       {"category": "Starters",  "price": 120.0, "available": True},
+    "Butter Chicken": {"category": "Mains",     "price": 320.0, "available": True},
+    "Dal Tadka":      {"category": "Mains",     "price": 180.0, "available": True},
+    "Veg Biryani":    {"category": "Mains",     "price": 250.0, "available": True},
+    "Garlic Naan":    {"category": "Mains",     "price":  40.0, "available": True},
+    "Gulab Jamun":    {"category": "Desserts",  "price":  90.0, "available": True},
+    "Rasgulla":       {"category": "Desserts",  "price":  80.0, "available": True},
+    "Ice Cream":      {"category": "Desserts",  "price": 110.0, "available": False},
+}
+
+inventory = {
+    "Paneer Tikka":   {"stock": 10, "reorder_level": 3},
+    "Chicken Wings":  {"stock":  8, "reorder_level": 2},
+    "Veg Soup":       {"stock": 15, "reorder_level": 5},
+    "Butter Chicken": {"stock": 12, "reorder_level": 4},
+    "Dal Tadka":      {"stock": 20, "reorder_level": 5},
+    "Veg Biryani":    {"stock":  6, "reorder_level": 3},
+    "Garlic Naan":    {"stock": 30, "reorder_level": 10},
+    "Gulab Jamun":    {"stock":  5, "reorder_level": 2},
+    "Rasgulla":       {"stock":  4, "reorder_level": 3},
+    "Ice Cream":      {"stock":  7, "reorder_level": 4},
+}
+
+sales_log = {
+    "2025-01-01": [
+        {"order_id": 1,  "items": ["Paneer Tikka", "Garlic Naan"], "total": 220.0},
+        {"order_id": 2,  "items": ["Gulab Jamun", "Veg Soup"], "total": 210.0},
+        {"order_id": 3,  "items": ["Butter Chicken", "Garlic Naan"], "total": 360.0},
+    ],
+    "2025-01-02": [
+        {"order_id": 4,  "items": ["Dal Tadka", "Garlic Naan"], "total": 220.0},
+        {"order_id": 5,  "items": ["Veg Biryani", "Gulab Jamun"], "total": 340.0},
+    ],
+    "2025-01-03": [
+        {"order_id": 6,  "items": ["Paneer Tikka", "Rasgulla"], "total": 260.0},
+        {"order_id": 7,  "items": ["Butter Chicken", "Veg Biryani"], "total": 570.0},
+        {"order_id": 8,  "items": ["Garlic Naan", "Gulab Jamun"], "total": 130.0},
+    ],
+    "2025-01-04": [
+        {"order_id": 9,  "items": ["Dal Tadka", "Garlic Naan", "Rasgulla"], "total": 300.0},
+        {"order_id": 10, "items": ["Paneer Tikka", "Gulab Jamun"], "total": 270.0},
+    ],
+}
+
+# ==========================================
+# Task 1 — Explore the Menu
+# ==========================================
+print("\n--- Task 1: Explore the Menu ---")
+
+# Print grouped menu by category
+categories = ["Starters", "Mains", "Desserts"]
+for category in categories:
+    print(f"===== {category} =====")
+    for item, details in menu.items():
+        if details['category'] == category:
+            status = "Available" if details['available'] else "Unavailable"
+            print(f"{item:<15} ₹{details['price']:>6.2f}   [{status}]")
+
+# Analytical Computations
+print(f"\nTotal items on menu: {len(menu)}")
+print(f"Available items: {sum(1 for d in menu.values() if d['available'])}")
+
+# Find most expensive using max() and a lambda function
+max_item = max(menu, key=lambda k: menu[k]['price'])
+print(f"Most expensive: {max_item} (₹{menu[max_item]['price']})")
+
+# Items under 150
+cheap_items = [f"{k} (₹{v['price']})" for k, v in menu.items() if v['price'] < 150]
+print(f"Items under ₹150: {', '.join(cheap_items)}")
+
+
+# ==========================================
+# Task 2 — Cart Operations
+# ==========================================
+print("\n--- Task 2: Cart Operations ---")
+cart = []
+
+def manage_cart(action, item_name, qty=1):
+    """Handles adding, removing, and updating items in the cart list."""
+    if action == "add":
+        if item_name not in menu:
+            print(f"Error: {item_name} not found in menu.")
+            return
+        if not menu[item_name]['available']:
+            print(f"Error: {item_name} is unavailable.")
+            return
+        
+        for entry in cart:
+            if entry['item'] == item_name:
+                entry['quantity'] += qty
+                return
+        cart.append({"item": item_name, "quantity": qty, "price": menu[item_name]['price']})
+
+    elif action == "remove":
+        global cart
+        cart = [e for e in cart if e['item'] != item_name]
+
+# Simulating the required sequence
+manage_cart("add", "Paneer Tikka", 2)
+manage_cart("add", "Gulab Jamun", 1)
+manage_cart("add", "Paneer Tikka", 1) # Updates qty to 3
+manage_cart("add", "Mystery Burger")  # Error
+manage_cart("add", "Chicken Wings")   # Error
+manage_cart("remove", "Gulab Jamun")
+
+# Print final order summary
+print("\n========== Order Summary ==========")
+subtotal = 0
+for entry in cart:
+    item_total = entry['quantity'] * entry['price']
+    subtotal += item_total
+    print(f"{entry['item']:<15} x{entry['quantity']}    ₹{item_total:>7.2f}")
+
+gst = subtotal * 0.05
+print("-" * 35)
+print(f"Subtotal:              ₹{subtotal:>7.2f}")
+print(f"GST (5%):              ₹{gst:>7.2f}")
+print(f"Total Payable:         ₹{subtotal + gst:>7.2f}")
+print("====================================")
+
+
+# ==========================================
+# Task 3 — Inventory Tracker with Deep Copy
+# ==========================================
+print("\n--- Task 3: Inventory Tracker ---")
+
+# Create deep copy to protect original data
+inventory_backup = copy.deepcopy(inventory)
+
+# Demonstrate backup integrity
+inventory["Paneer Tikka"]["stock"] = 0 
+print(f"Modified Inventory (Paneer): {inventory['Paneer Tikka']['stock']}")
+print(f"Backup Inventory (Paneer):   {inventory_backup['Paneer Tikka']['stock']}")
+
+# Reset for simulation
+inventory = copy.deepcopy(inventory_backup)
+
+# Deduct cart items
+for entry in cart:
+    name = entry['item']
+    if name in inventory:
+        requested = entry['quantity']
+        actual = inventory[name]['stock']
+        if actual < requested:
+            print(f"⚠️ Stock low for {name}. Deducting remaining {actual} units.")
+            inventory[name]['stock'] = 0
+        else:
+            inventory[name]['stock'] -= requested
+
+# Reorder Alerts
+for item, data in inventory.items():
+    if data['stock'] <= data['reorder_level']:
+        print(f"⚠ Reorder Alert: {item} — Only {data['stock']} left (Level: {data['reorder_level']})")
+
+
+# ==========================================
+# Task 4 — Daily Sales Log Analysis
+# ==========================================
+print("\n--- Task 4: Daily Sales Log Analysis ---")
+
+# Add new data
+sales_log["2025-01-05"] = [
+    {"order_id": 11, "items": ["Butter Chicken", "Gulab Jamun", "Garlic Naan"], "total": 490.0},
+    {"order_id": 12, "items": ["Paneer Tikka", "Rasgulla"], "total": 260.0},
+]
+
+daily_revs = {date: sum(order['total'] for order in orders) for date, orders in sales_log.items()}
+for date, rev in daily_revs.items():
+    print(f"{date}: ₹{rev:.2f}")
+
+best_day = max(daily_revs, key=daily_revs.get)
+print(f"\nBest-selling day: {best_day}")
+
+# Finding most ordered item
+all_ordered_items = []
+for orders in sales_log.values():
+    for order in orders:
+        all_ordered_items.extend(order['items'])
+
+most_common = max(set(all_ordered_items), key=all_ordered_items.count)
+print(f"Most ordered item: {most_common}")
+
+# Numbered List using Enumerate
+print("\n--- Full Order History ---")
+flat_orders = [(date, order) for date, orders in sales_log.items() for order in orders]
+for i, (date, order) in enumerate(flat_orders, 1):
+    items_list = ", ".join(order['items'])
+    print(f"{i}. [{date}] Order #{order['order_id']} — ₹{order['total']:.2f} — Items: {items_list}")
